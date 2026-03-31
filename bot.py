@@ -11,7 +11,7 @@ import logging
 from io import BytesIO
 from datetime import datetime
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, BotCommand
 from telegram.ext import (
     ApplicationBuilder, CommandHandler, CallbackQueryHandler,
     MessageHandler, ConversationHandler, ContextTypes, filters
@@ -848,6 +848,20 @@ def main():
     app.add_handler(close_conv)
     app.add_handler(CallbackQueryHandler(cashpaid_cb, pattern="^cashpaid:"))
 
+    # Устанавливаем меню команд
+    async def set_commands(app):
+        await app.bot.set_my_commands([
+            BotCommand("start",      "🏠 Главное меню"),
+            BotCommand("expense",    "💸 Внести расход"),
+            BotCommand("fot",        "👷 Ввести ФОТ"),
+            BotCommand("withdrawal", "💵 Снятие наличных"),
+            BotCommand("report",     "📈 P&L за месяц"),
+            BotCommand("limits",     "📊 Лимиты"),
+            BotCommand("taxes",      "🧾 Налоги"),
+            BotCommand("close",      "🔒 Закрыть месяц"),
+            BotCommand("edit",       "✏️ Исправить запись"),
+        ])
+    app.post_init = set_commands
     logger.info("Бот запущен — все команды подключены")
     app.run_polling()
 
