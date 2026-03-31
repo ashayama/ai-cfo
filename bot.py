@@ -40,15 +40,15 @@ ALLOWED_USER  = int(os.environ.get("ALLOWED_USER_ID", "0"))  # 0 = без огр
 (
     # платёжка
     PAY_CONFIRM, PAY_EDIT,
-    # /расход
+    # /expense
     EXP_TYPE, EXP_IP, EXP_CONTRACT, EXP_CATEGORY, EXP_AMOUNT, EXP_CASH,
-    # /фот
+    # /fot
     FOT_IP, FOT_AMOUNT,
-    # /снял
+    # /withdrawal
     WIT_ACCOUNT, WIT_AMOUNT,
-    # /исправить
+    # /edit
     EDIT_SELECT, EDIT_ACTION, EDIT_FIELD, EDIT_VALUE,
-    # /закрыть
+    # /close
     CLOSE_CONFIRM,
 ) = range(17)
 
@@ -100,20 +100,20 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         "💼 *Финансовая система ИП*\n\n"
         "Доступные команды:\n"
         "📥 Отправь фото или PDF платёжки\n"
-        "/расход — внести расход\n"
-        "/фот — ввести ФОТ\n"
-        "/снял — снятие наличных\n"
-        "/отчёт — P&L за месяц\n"
-        "/лимиты — состояние лимитов\n"
-        "/налоги — налоги к уплате\n"
-        "/закрыть — закрытие месяца\n"
-        "/исправить — редактировать записи"
+        "/expense — внести расход\n"
+        "/fot — ввести ФОТ\n"
+        "/withdrawal — снятие наличных\n"
+        "/report — P&L за месяц\n"
+        "/limits — состояние лимитов\n"
+        "/taxes — налоги к уплате\n"
+        "/close — закрытие месяца\n"
+        "/edit — редактировать записи"
     )
     await update.message.reply_text(text, parse_mode=ParseMode.MARKDOWN)
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /лимиты
+# /limits
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_limits(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -125,7 +125,7 @@ async def cmd_limits(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /налоги
+# /taxes
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_taxes(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -148,7 +148,7 @@ async def cmd_taxes(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /отчёт
+# /report
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_report(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -367,7 +367,7 @@ async def cashpaid_cb(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await q.answer()
     parts = q.data.split(":")
     if parts[1] == "skip":
-        await q.edit_message_text("⏳ Ок, отметь позже через /исправить.")
+        await q.edit_message_text("⏳ Ок, отметь позже через /edit.")
     else:
         await q.edit_message_text("✅ Отмечено.")
     return ConversationHandler.END
@@ -395,7 +395,7 @@ payment_conv = ConversationHandler(
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /расход
+# /expense
 # ════════════════════════════════════════════════════════════════════════════════
 
 EXPENSE_CATEGORIES = {
@@ -534,7 +534,7 @@ async def _save_expense(msg_or_q, ctx, cash_paid: bool):
 
     text = f"✅ Расход записан (#{exp_id})\n{category} — {fmt(amount)}"
     if needs_cash and not cash_paid:
-        text += "\n⏳ Наличные ещё не переданы — отметь через /исправить"
+        text += "\n⏳ Наличные ещё не переданы — отметь через /edit"
 
     if hasattr(msg_or_q, "edit_message_text"):
         await msg_or_q.edit_message_text(text)
@@ -546,7 +546,7 @@ async def _save_expense(msg_or_q, ctx, cash_paid: bool):
 
 
 expense_conv = ConversationHandler(
-    entry_points=[CommandHandler("расход", cmd_expense)],
+    entry_points=[CommandHandler("expense", cmd_expense)],
     states={
         EXP_TYPE:     [CallbackQueryHandler(exp_type_cb,     pattern="^exp_type:")],
         EXP_IP:       [CallbackQueryHandler(exp_ip_cb,       pattern="^exp_ip:")],
@@ -561,7 +561,7 @@ expense_conv = ConversationHandler(
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /фот
+# /fot
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_fot(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -601,7 +601,7 @@ async def fot_amount_msg(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 fot_conv = ConversationHandler(
-    entry_points=[CommandHandler("фот", cmd_fot)],
+    entry_points=[CommandHandler("fot", cmd_fot)],
     states={
         FOT_IP:     [CallbackQueryHandler(fot_ip_cb,    pattern="^fot_ip:")],
         FOT_AMOUNT: [MessageHandler(filters.TEXT & ~filters.COMMAND, fot_amount_msg)],
@@ -612,7 +612,7 @@ fot_conv = ConversationHandler(
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /снял
+# /withdrawal
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_withdrawal(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -655,7 +655,7 @@ async def wit_amount_msg(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 withdrawal_conv = ConversationHandler(
-    entry_points=[CommandHandler("снял", cmd_withdrawal)],
+    entry_points=[CommandHandler("withdrawal", cmd_withdrawal)],
     states={
         WIT_ACCOUNT: [CallbackQueryHandler(wit_account_cb, pattern="^wit_acc:")],
         WIT_AMOUNT:  [MessageHandler(filters.TEXT & ~filters.COMMAND, wit_amount_msg)],
@@ -666,7 +666,7 @@ withdrawal_conv = ConversationHandler(
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /исправить
+# /edit
 # ════════════════════════════════════════════════════════════════════════════════
 
 EDIT_FIELD_LABELS = {
@@ -771,7 +771,7 @@ async def edit_value_msg(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 edit_conv = ConversationHandler(
-    entry_points=[CommandHandler("исправить", cmd_edit)],
+    entry_points=[CommandHandler("edit", cmd_edit)],
     states={
         EDIT_SELECT: [CallbackQueryHandler(edit_select_cb, pattern="^edit_sel:")],
         EDIT_ACTION: [CallbackQueryHandler(edit_action_cb, pattern="^edit_act:")],
@@ -784,7 +784,7 @@ edit_conv = ConversationHandler(
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# /закрыть
+# /close
 # ════════════════════════════════════════════════════════════════════════════════
 
 async def cmd_close(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -820,7 +820,7 @@ async def close_confirm_cb(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 close_conv = ConversationHandler(
-    entry_points=[CommandHandler("закрыть", cmd_close)],
+    entry_points=[CommandHandler("close", cmd_close)],
     states={
         CLOSE_CONFIRM: [CallbackQueryHandler(close_confirm_cb, pattern="^close:")],
     },
@@ -837,9 +837,9 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
 
     app.add_handler(CommandHandler("start",    cmd_start))
-    app.add_handler(CommandHandler("лимиты",   cmd_limits))
-    app.add_handler(CommandHandler("налоги",   cmd_taxes))
-    app.add_handler(CommandHandler("отчёт",    cmd_report))
+    app.add_handler(CommandHandler("limits",   cmd_limits))
+    app.add_handler(CommandHandler("taxes",   cmd_taxes))
+    app.add_handler(CommandHandler("report",    cmd_report))
     app.add_handler(payment_conv)
     app.add_handler(expense_conv)
     app.add_handler(fot_conv)
