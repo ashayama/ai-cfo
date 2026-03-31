@@ -18,6 +18,8 @@ from telegram.ext import (
 )
 from telegram.constants import ParseMode
 
+from dotenv import load_dotenv
+load_dotenv()
 import db
 import calculations as calc
 
