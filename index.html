@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI·CFO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============ THEME TOKENS ============ */
+:root,
+[data-theme="light"] {
+  --bg-base: #F8F9FC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F3F9;
+  --border: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-muted: #64748B;
+  --accent: #6366F1;
+  --accent-2: #8B5CF6;
+  --accent-soft: #EEF2FF;
+  --success: #10B981;
+  --success-soft: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-soft: #FFFBEB;
+  --danger: #F43F5E;
+  --danger-soft: #FFF1F2;
+  --skeleton-base: #EDF0F6;
+  --skeleton-sheen: #F8FAFE;
+  --sos-tint: rgba(244, 63, 94, 0.06);
+}
+[data-theme="dark"] {
+  --bg-base: #0A0E1A;
+  --bg-surface: #111827;
+  --bg-elevated: #1E2435;
+  --border: #2D3748;
+  --text-primary: #F1F5F9;
+  --text-muted: #94A3B8;
+  --accent: #818CF8;
+  --accent-2: #A78BFA;
+  --accent-soft: #1E1B4B;
+  --success: #34D399;
+  --success-soft: #0C2A22;
+  --warning: #FCD34D;
+  --warning-soft: #2A2410;
+  --danger: #FB7185;
+  --danger-soft: #2C1116;
+  --skeleton-base: #1A2030;
+  --skeleton-sheen: #232b40;
+  --sos-tint: rgba(251, 113, 133, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: #0c1018;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2030 0%, #0c1018 60%);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ============ APP SHELL ============ */
+#app {
+  position: relative;
+  width: 390px;
+  height: 100dvh;
+  max-height: 844px;
+  min-height: 600px;
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+@media (min-width: 430px) {
+  #app { border-radius: 28px; border: 1px solid var(--border); overflow: hidden; }
+}
+
+/* ============ TOP BAR ============ */
+.topbar {
+  flex: 0 0 60px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--border);
+  z-index: 30;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.logo { font-weight: 900; font-size: 18px; letter-spacing: -0.02em; color: var(--accent); }
+.logo .mid { opacity: 0.55; }
+.period-btn {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 5px 9px; border-radius: 9px;
+  cursor: pointer; transition: all 150ms ease;
+}
+.period-btn:active { transform: scale(0.97); }
+.period-btn svg { width: 13px; height: 13px; }
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 12px; background: transparent; border: none;
+  color: var(--text-muted); cursor: pointer; position: relative;
+  transition: all 150ms ease;
+}
+.icon-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.icon-btn:active { transform: scale(0.93); }
+.icon-btn svg { width: 20px; height: 20px; }
+.bell-dot {
+  position: absolute; top: 9px; right: 10px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--danger); border: 2px solid var(--bg-surface);
+}
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 13px;
+  flex: 0 0 34px; cursor: pointer;
+}
+
+/* ============ CONTENT ============ */
+.content {
+  flex: 1 1 auto;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 16px; padding-bottom: 84px;
+}
+.content::-webkit-scrollbar { width: 0; display: none; }
+
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 200ms ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.stack > * + * { margin-top: 14px; }
+
+/* ============ CARD BASE ============ */
+.card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+
+/* ============ HERO BALANCE CARD ============ */
+.hero { position: relative; border-radius: 22px; padding: 2px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.hero-inner { position: relative; background: var(--bg-surface); border-radius: 20px; padding: 20px; overflow: hidden; }
+.hero-noise { position: absolute; inset: 0; opacity: 0.5; pointer-events: none; mix-blend-mode: overlay; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.balance { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-top: 8px; color: var(--text-primary); }
+.balance .cur { font-size: 26px; color: var(--text-muted); font-weight: 700; margin-left: 4px; }
+.delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--success); }
+.delta .muted { color: var(--text-muted); font-weight: 500; }
+.risk-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+  font-size: 12px; font-weight: 700;
+  padding: 6px 11px; border-radius: 999px;
+}
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); position: relative; }
+.pulse-dot::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--success);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3.2); opacity: 0; } }
+.sparkline { display: block; width: 100%; height: 44px; margin-top: 16px; }
+
+/* ============ KPI GRID ============ */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kpi { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; transition: transform 150ms ease, border-color 150ms ease; }
+.kpi:active { transform: scale(0.97); }
+.kpi-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: 7px; }
+.kpi-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.chip { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
+.chip.up { color: var(--success); background: var(--success-soft); }
+.chip.down { color: var(--danger); background: var(--danger-soft); }
+.chip.warn { color: var(--warning); background: var(--warning-soft); }
+.kpi-bar { height: 5px; border-radius: 99px; background: var(--bg-elevated); overflow: hidden; flex: 1; margin-left: 10px; }
+.kpi-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+/* ============ CASH FLOW CHART ============ */
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-title { font-size: 15px; font-weight: 700; }
+.toggle { display: flex; gap: 2px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+.toggle button { font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: transparent; border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: all 150ms ease; }
+.toggle button.active { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border); }
+.chart-wrap { position: relative; width: 100%; }
+.area-chart { display: block; width: 100%; height: 140px; touch-action: pan-y; }
+.x-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+.x-labels span { font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
+.cursor-line { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity 120ms; }
+.cursor-dot { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 2.5; opacity: 0; transition: opacity 120ms; }
+.tooltip {
+  position: absolute; top: 0; left: 0;
+  transform: translate(-50%, -8px);
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 11px;
+  pointer-events: none; opacity: 0; transition: opacity 120ms;
+  white-space: nowrap; z-index: 5;
+}
+.tooltip .tt-day { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.tooltip .tt-val { font-size: 15px; font-weight: 800; }
+
+/* ============ TAX CAROUSEL ============ */
+.tax-carousel-wrap { margin: 0 -16px; padding: 4px 0 0; }
+.tax-track-clip { overflow: hidden; padding: 4px 0 6px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tax-track { display: flex; gap: 12px; padding: 0 16px; transition: transform 360ms cubic-bezier(0.22, 0.61, 0.36, 1); will-change: transform; }
+.tax-track.dragging { transition: none; }
+.tax-card {
+  flex: 0 0 auto;
+  width: calc(100% - 32px - 28px);
+  position: relative; border-radius: 20px; padding: 18px 18px 16px;
+  border: 1px solid transparent; overflow: hidden;
+  transition: transform 360ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 360ms ease;
+  opacity: 0.55; transform: scale(0.96);
+}
+.tax-card.active { opacity: 1; transform: scale(1); }
+.tax-card.amber  { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
+.tax-card.indigo { background: var(--accent-soft);  border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.tax-card.green  { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+.tax-card .tc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tax-card .tc-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
+.tax-card .tc-icon svg { width: 20px; height: 20px; }
+.tax-card.amber  .tc-icon { color: var(--warning); }
+.tax-card.indigo .tc-icon { color: var(--accent); }
+.tax-card.green  .tc-icon { color: var(--success); }
+.tax-card .tc-countdown { text-align: right; line-height: 1; }
+.tax-card .tc-countdown b { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tax-card .tc-countdown span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 4px; }
+.tax-card.amber  .tc-countdown b { color: var(--warning); }
+.tax-card.indigo .tc-countdown b { color: var(--accent); }
+.tax-card.green  .tc-countdown b { color: var(--success); }
+.tax-card .tc-name { font-size: 16px; font-weight: 700; margin-top: 16px; letter-spacing: -0.01em; }
+.tax-card .tc-date { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+.tax-card .tc-amt { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; }
+.tax-card .tc-amt b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tax-card .tc-amt b span { font-size: 14px; color: var(--text-muted); font-weight: 700; margin-left: 2px; }
+.tax-card .tc-pay { font-size: 12px; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); border-radius: 9px; padding: 7px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: transform 150ms ease; }
+.tax-card .tc-pay:active { transform: scale(0.96); }
+.tax-card .tc-progress { margin-top: 14px; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--bg-surface) 50%, transparent); overflow: hidden; }
+.tax-card .tc-progress > i { display: block; height: 100%; border-radius: 99px; }
+.tax-card.amber  .tc-progress > i { background: var(--warning); }
+.tax-card.indigo .tc-progress > i { background: var(--accent); }
+.tax-card.green  .tc-progress > i { background: var(--success); }
+.tax-foot { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 0; }
+.tax-dots { display: flex; gap: 6px; }
+.tax-dots > i { width: 6px; height: 6px; border-radius: 99px; background: var(--border); transition: all 220ms ease; }
+.tax-dots > i.active { width: 18px; background: var(--accent); }
+.tax-counter { font-size: 11px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tax-counter b { color: var(--text-primary); font-weight: 800; }
+
+/* ============ AI CARD ============ */
+.ai-card { position: relative; display: flex; gap: 13px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px 16px 16px 18px; overflow: hidden; }
+.ai-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+.ai-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.ai-icon svg { width: 20px; height: 20px; }
+.ai-head { font-size: 14.5px; font-weight: 700; }
+.ai-body { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
+.ai-body b { color: var(--text-primary); font-weight: 700; }
+.ghost-btn { margin-top: 11px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: none; border-radius: 9px; padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 150ms ease; }
+.ghost-btn:active { transform: scale(0.97); }
+
+/* ============ DATA: HORIZONTAL BARS ============ */
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-row + .bar-row { margin-top: 14px; }
+.bar-row .br-label { font-size: 13px; font-weight: 600; flex: 0 0 104px; }
+.bar-row .br-track { flex: 1; height: 8px; border-radius: 99px; background: var(--bg-elevated); overflow: hidden; }
+.bar-row .br-track > i { display: block; height: 100%; border-radius: 99px; }
+.bar-row .br-val { font-size: 13px; font-weight: 700; flex: 0 0 auto; min-width: 70px; text-align: right; }
+
+/* ============ DATA: LIST ROWS ============ */
+.lrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.lrow:first-child { padding-top: 2px; }
+.lrow:last-child { border-bottom: none; padding-bottom: 0; }
+.lrow .l-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: 0 0 38px; font-weight: 800; font-size: 12px; }
+.lrow .l-ic svg { width: 18px; height: 18px; }
+.lrow .l-main { flex: 1; min-width: 0; }
+.lrow .l-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow .l-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.lrow .l-val { font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; }
+.lrow .l-val small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+/* ============ STAT TRIO ============ */
+.stat-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.stat-trio .st-cell { padding: 2px 0; }
+.stat-trio .st-cell + .st-cell { border-left: 1px solid var(--border); padding-left: 12px; }
+.st-val { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+
+/* ============ DONUT ============ */
+.donut-wrap { display: flex; align-items: center; gap: 18px; }
+.donut { flex: 0 0 128px; width: 128px; height: 128px; position: relative; }
+.donut svg { width: 100%; height: 100%; }
+.donut .d-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut .d-center b { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.donut .d-center span { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+.legend { flex: 1; }
+.legend-item { display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+.legend-item + .legend-item { margin-top: 10px; }
+.legend-item .dot { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 9px; }
+.legend-item .lg-name { flex: 1; color: var(--text-muted); font-weight: 500; }
+.legend-item .lg-val { font-weight: 700; }
+
+/* ============ DUAL MONTHLY BARS ============ */
+.seg-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 132px; padding-top: 6px; }
+.seg-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.seg-pair { display: flex; align-items: flex-end; gap: 3px; height: 100%; width: 100%; justify-content: center; }
+.seg-pair > i { width: 10px; border-radius: 4px 4px 0 0; transition: height 400ms ease; }
+.seg-lbl { font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-top: 7px; }
+.legend-inline { display: flex; gap: 16px; }
+.legend-inline span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+.legend-inline .dot { width: 9px; height: 9px; border-radius: 3px; }
+
+/* ============ TIMELINE ============ */
+.tl { position: relative; }
+.tl-item { position: relative; display: flex; gap: 14px; padding-bottom: 18px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-rail { position: absolute; left: 5px; top: 16px; bottom: -4px; width: 2px; background: var(--border); }
+.tl-item:last-child .tl-rail { display: none; }
+.tl-dot { position: relative; z-index: 1; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; border: 2px solid var(--bg-surface); box-sizing: content-box; }
+.tl-body { flex: 1; }
+.tl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tl-name { font-size: 13.5px; font-weight: 700; }
+.tl-amt { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.tl-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+.status-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* ============ MINI TABLE ============ */
+.mtable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.mtable th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; text-align: right; padding: 0 0 10px; }
+.mtable th:first-child { text-align: left; }
+.mtable td { font-size: 13px; padding: 10px 0; border-top: 1px solid var(--border); text-align: right; font-weight: 600; }
+.mtable td:first-child { text-align: left; color: var(--text-muted); font-weight: 600; }
+.mtable tr.total td { font-weight: 800; border-top: 1.5px solid var(--text-muted); color: var(--text-primary); }
+.pos { color: var(--success); }
+.neg { color: var(--danger); }
+
+/* ============ REGIME HEADER ============ */
+.regime { display: flex; align-items: center; gap: 12px; }
+.regime .rg-badge { font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
+.mini-trend { display: block; width: 100%; height: 56px; margin-top: 12px; }
+
+/* ============ SOS SCREEN ============ */
+#screen-sos { padding-top: 8px; }
+.sos-bg { position: absolute; inset: 0; background: var(--sos-tint); pointer-events: none; }
+.sos-hero { text-align: center; padding: 22px 8px 6px; position: relative; }
+.sos-ring { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--danger-soft); color: var(--danger); position: relative; }
+.sos-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--danger); animation: sosPulse 2s ease-out infinite; }
+@keyframes sosPulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.35); opacity: 0; } }
+.sos-ring svg { width: 48px; height: 48px; }
+.sos-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+.sos-sub { font-size: 13.5px; color: var(--text-muted); margin-top: 6px; }
+.sos-sub b { color: var(--danger); font-weight: 700; }
+.sos-runway { margin-top: 16px; display: flex; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.sos-runway .rw-track { flex: 1; height: 8px; border-radius: 99px; background: var(--bg-elevated); overflow: hidden; }
+.sos-runway .rw-track > i { display: block; height: 100%; width: 28%; border-radius: 99px; background: linear-gradient(90deg, var(--danger), var(--warning)); }
+.sos-runway .rw-lbl { font-size: 11px; font-weight: 700; color: var(--danger); white-space: nowrap; }
+.sos-steps { margin-top: 18px; }
+.sos-steps .eyebrow { margin-bottom: 10px; display: block; }
+.action-card { display: flex; gap: 13px; align-items: flex-start; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; transition: transform 150ms ease, border-color 150ms ease; }
+.action-card:active { transform: scale(0.985); }
+.action-card + .action-card { margin-top: 10px; }
+.action-num { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.action-body { flex: 1; }
+.action-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.action-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+.action-card svg.chev { width: 18px; height: 18px; color: var(--text-muted); flex: 0 0 18px; }
+.back-btn { width: 100%; margin-top: 20px; font-size: 14px; font-weight: 700; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 150ms ease; }
+.back-btn:active { transform: scale(0.985); }
+
+/* ============ BOTTOM TAB BAR ============ */
+.tabbar { position: absolute; bottom: 0; left: 0; right: 0; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border-top: 1px solid var(--border); z-index: 30; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; position: relative; font-size: 10px; font-weight: 600; min-height: 44px; transition: color 150ms ease; }
+.tab svg { width: 22px; height: 22px; transition: transform 150ms ease; }
+.tab:active svg { transform: scale(0.9); }
+.tab.active { color: var(--accent); }
+.tab.active .tab-dot { opacity: 1; transform: translateX(-50%) scale(1); }
+.tab-dot { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%) scale(0); width: 4px; height: 4px; border-radius: 50%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0; transition: all 150ms ease; }
+.tab.sos.active { color: var(--danger); }
+.tab.sos.active .tab-dot { background: var(--danger); }
+
+/* ============ FAB BUTTON ============ */
+.fab {
+  position: absolute;
+  bottom: 80px;
+  right: 16px;
+  z-index: 40;
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease;
+  color: #fff;
+}
+.fab:active { transform: scale(0.92); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fab.open { transform: rotate(45deg); }
+.fab svg { width: 24px; height: 24px; transition: transform 200ms ease; }
+
+/* ============ BOTTOM SHEET ============ */
+.sheet-overlay {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 250ms ease;
+}
+.sheet-overlay.open { opacity: 1; pointer-events: all; }
+
+.sheet {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 51;
+  background: var(--bg-surface);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px 32px;
+  transform: translateY(100%);
+  transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.sheet.open { transform: translateY(0); }
+
+.sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 20px; }
+.sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 6px; }
+.sheet-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+.sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+.sheet-item {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 14px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  min-height: 88px;
+}
+.sheet-item:active { transform: scale(0.96); border-color: var(--accent); }
+
+.sheet-item-icon {
+  width: 36px; height: 36px; border-radius: 11px;
+  display: grid; place-items: center;
+}
+.sheet-item-icon svg { width: 18px; height: 18px; }
+
+.sheet-item-label { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.sheet-item-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 1px; }
+
+.sheet-item.income .sheet-item-icon { background: var(--success-soft); color: var(--success); }
+.sheet-item.expense .sheet-item-icon { background: var(--danger-soft); color: var(--danger); }
+.sheet-item.transfer .sheet-item-icon { background: var(--accent-soft); color: var(--accent); }
+.sheet-item.account .sheet-item-icon { background: var(--warning-soft); color: var(--warning); }
+
+.sheet-wide {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.sheet-wide:active { transform: scale(0.98); border-color: var(--accent); }
+.sheet-wide-icon { width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); display: grid; place-items: center; flex: 0 0 36px; }
+.sheet-wide-icon svg { width: 18px; height: 18px; }
+.sheet-wide-body { flex: 1; }
+.sheet-wide-label { font-size: 13.5px; font-weight: 700; }
+.sheet-wide-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.sheet-wide svg.arr { width: 18px; height: 18px; color: var(--text-muted); }
+
+/* ============ SKELETON ============ */
+.skeleton-box { background: var(--skeleton-base); border-radius: 16px; position: relative; overflow: hidden; }
+.skeleton-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent); transform: translateX(-100%); animation: shimmer 1.3s infinite; }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.sk-hero { height: 210px; border-radius: 22px; }
+.sk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sk-kpi { height: 96px; }
+.sk-chart { height: 200px; }
+#skeleton { display: none; }
+#skeleton.show { display: block; }
+#skeleton .stack > * + * { margin-top: 14px; }
+.fade-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">AI<span class="mid">·</span>CFO</div>
+      <button class="period-btn" id="periodBtn">
+        Май 2025 <i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="themeBtn" aria-label="Тема">
+        <i data-lucide="moon"></i>
+      </button>
+      <button class="icon-btn" aria-label="Уведомления">
+        <i data-lucide="bell"></i>
+        <span class="bell-dot"></span>
+      </button>
+      <div class="avatar">ИП</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content" id="content">
+
+    <!-- SKELETON -->
+    <div id="skeleton" class="show">
+      <div class="stack">
+        <div class="skeleton-box sk-hero"></div>
+        <div class="sk-row">
+          <div class="skeleton-box sk-kpi"></div>
+          <div class="skeleton-box sk-kpi"></div>
+        </div>
+        <div class="sk-row">
+          <div class="skeleton-box sk-kpi"></div>
+          <div class="skeleton-box sk-kpi"></div>
+        </div>
+        <div class="skeleton-box sk-chart"></div>
+      </div>
+    </div>
+
+    <!-- ===== ДЕНЬГИ ===== -->
+    <section class="screen active" id="screen-money">
+      <div class="stack">
+
+        <!-- HERO -->
+        <div class="hero">
+          <div class="hero-inner">
+            <svg class="hero-noise" width="100%" height="100%"><filter id="noiseF"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noiseF)" opacity="0.4"/></svg>
+            <div class="hero-top">
+              <div>
+                <div class="eyebrow">Остаток на счетах</div>
+                <div class="balance tabular">1 842 500<span class="cur">₽</span></div>
+                <div class="delta tabular"><i data-lucide="arrow-up" style="width:14px;height:14px"></i> +12.4% <span class="muted">vs апрель</span></div>
+              </div>
+              <div class="risk-badge"><span class="pulse-dot"></span> Низкий риск</div>
+            </div>
+            <svg class="sparkline" id="sparkline" viewBox="0 0 320 44" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- KPI GRID -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="eyebrow">Выручка</div>
+            <div class="kpi-val tabular">3 240 000<span style="font-size:14px;color:var(--text-muted)"> ₽</span></div>
+            <div class="kpi-foot"><span class="chip up"><i data-lucide="trending-up" style="width:12px;height:12px"></i> +8%</span></div>
+          </div>
+          <div class="kpi">
+            <div class="eyebrow">Расходы</div>
+            <div class="kpi-val tabular">1 397 500<span style="font-size:14px;color:var(--text-muted)"> ₽</span></div>
+            <div class="kpi-foot"><span class="chip down"><i data-lucide="trending-down" style="width:12px;height:12px"></i> −3%</span></div>
+          </div>
+          <div class="kpi">
+            <div class="eyebrow">Прибыль</div>
+            <div class="kpi-val tabular">842 500<span style="font-size:14px;color:var(--text-muted)"> ₽</span></div>
+            <div class="kpi-foot"><span class="chip up"><i data-lucide="trending-up" style="width:12px;height:12px"></i> +21%</span></div>
+          </div>
+          <div class="kpi">
+            <div class="eyebrow">Налоговая нагрузка</div>
+            <div class="kpi-val tabular">18.4%</div>
+            <div class="kpi-foot">
+              <span class="chip warn"><i data-lucide="alert-triangle" style="width:12px;height:12px"></i> высокая</span>
+              <span class="kpi-bar"><i style="width:62%"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CASH FLOW CHART -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Движение денег</div>
+            <div class="toggle" id="rangeToggle">
+              <button data-r="7">7д</button>
+              <button data-r="30" class="active">30д</button>
+              <button data-r="90">90д</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg class="area-chart" id="areaChart" viewBox="0 0 340 140" preserveAspectRatio="none"></svg>
+            <div class="tooltip" id="tooltip">
+              <div class="tt-day" id="ttDay">МАЙ</div>
+              <div class="tt-val tabular" id="ttVal">1 842 000 ₽</div>
+            </div>
+          </div>
+          <div class="x-labels" id="xLabels"></div>
+        </div>
+
+        <!-- TAX CAROUSEL -->
+        <div>
+          <div class="section-head">
+            <div class="section-title">Ближайшие налоги</div>
+            <div class="tax-counter"><b id="taxIdx">1</b> / <span id="taxTotal">3</span></div>
+          </div>
+          <div class="tax-carousel-wrap">
+            <div class="tax-track-clip">
+              <div class="tax-track" id="taxTrack">
+                <div class="tax-card amber active">
+                  <div class="tc-top">
+                    <div class="tc-icon"><i data-lucide="alert-circle"></i></div>
+                    <div class="tc-countdown"><b>25</b><span>дней</span></div>
+                  </div>
+                  <div class="tc-name">УСН · аванс II кв.</div>
+                  <div class="tc-date">срок до 25 июля 2025</div>
+                  <div class="tc-amt"><b>126 400<span>₽</span></b><button class="tc-pay">Оплатить <i data-lucide="arrow-right" style="width:13px;height:13px"></i></button></div>
+                  <div class="tc-progress"><i style="width:72%"></i></div>
+                </div>
+                <div class="tax-card indigo">
+                  <div class="tc-top">
+                    <div class="tc-icon"><i data-lucide="shield-check"></i></div>
+                    <div class="tc-countdown"><b>46</b><span>дней</span></div>
+                  </div>
+                  <div class="tc-name">Страховые взносы</div>
+                  <div class="tc-date">срок до 15 августа 2025</div>
+                  <div class="tc-amt"><b>49 500<span>₽</span></b><button class="tc-pay">Оплатить <i data-lucide="arrow-right" style="width:13px;height:13px"></i></button></div>
+                  <div class="tc-progress"><i style="width:48%"></i></div>
+                </div>
+                <div class="tax-card green">
+                  <div class="tc-top">
+                    <div class="tc-icon"><i data-lucide="receipt"></i></div>
+                    <div class="tc-countdown"><b>117</b><span>дней</span></div>
+                  </div>
+                  <div class="tc-name">НДС · III кв.</div>
+                  <div class="tc-date">срок до 25 октября 2025</div>
+                  <div class="tc-amt"><b>312 000<span>₽</span></b><button class="tc-pay">Оплатить <i data-lucide="arrow-right" style="width:13px;height:13px"></i></button></div>
+                  <div class="tc-progress"><i style="width:18%"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="tax-foot">
+              <div class="tax-dots" id="taxDots"><i class="active"></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI CARD -->
+        <div class="ai-card">
+          <div class="ai-icon"><i data-lucide="sparkles"></i></div>
+          <div>
+            <div class="ai-head">Оптимизация налоговой нагрузки</div>
+            <div class="ai-body">На основе вашей структуры расходов можно сэкономить <b>≈47 000 ₽</b> за квартал.</div>
+            <button class="ghost-btn">Подробнее <i data-lucide="arrow-right" style="width:14px;height:14px"></i></button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== НАЛОГИ ===== -->
+    <section class="screen" id="screen-taxes">
+      <div class="stack">
+
+        <div class="card">
+          <div class="regime">
+            <div class="ai-icon"><i data-lucide="landmark"></i></div>
+            <div style="flex:1">
+              <div class="eyebrow">Налоговый режим</div>
+              <div style="font-size:15px;font-weight:700;margin-top:3px">УСН «Доходы − Расходы»</div>
+            </div>
+            <span class="rg-badge">15%</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+            <div>
+              <div class="eyebrow">К доплате · II кв.</div>
+              <div class="tabular" style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:6px">126 400<span style="font-size:14px;color:var(--text-muted)"> ₽</span></div>
+            </div>
+            <div>
+              <div class="eyebrow">Уплачено в 2025</div>
+              <div class="tabular" style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:6px">284 100<span style="font-size:14px;color:var(--text-muted)"> ₽</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">Календарь платежей</div></div>
+          <div class="tl">
+            <div class="tl-item">
+              <span class="tl-rail"></span>
+              <span class="tl-dot" style="background:var(--success)"></span>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-name">УСН · I кв.</span><span class="tl-amt tabular">157 700 ₽</span></div>
+                <div class="tl-meta">25 апр 2025 <span class="status-pill" style="background:var(--success-soft);color:var(--success)">Оплачено</span></div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-rail"></span>
+              <span class="tl-dot" style="background:var(--warning)"></span>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-name">УСН · аванс II кв.</span><span class="tl-amt tabular">126 400 ₽</span></div>
+                <div class="tl-meta">25 июл 2025 <span class="status-pill" style="background:var(--warning-soft);color:var(--warning)">Через 25 дн</span></div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-rail"></span>
+              <span class="tl-dot" style="background:var(--accent)"></span>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-name">Страховые взносы</span><span class="tl-amt tabular">49 500 ₽</span></div>
+                <div class="tl-meta">15 авг 2025 <span class="status-pill" style="background:var(--accent-soft);color:var(--accent)">Через 46 дн</span></div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-rail"></span>
+              <span class="tl-dot" style="background:var(--border)"></span>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-name">НДС · III кв.</span><span class="tl-amt tabular">312 000 ₽</span></div>
+                <div class="tl-meta">25 окт 2025 <span class="status-pill" style="background:var(--bg-elevated);color:var(--text-muted)">Через 117 дн</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">Структура налогов · 2025</div></div>
+          <div class="bar-row"><span class="br-label">УСН</span><span class="br-track"><i style="width:64%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></span><span class="br-val tabular">410 500 ₽</span></div>
+          <div class="bar-row"><span class="br-label">Страх. взносы</span><span class="br-track"><i style="width:31%;background:var(--accent)"></i></span><span class="br-val tabular">198 000 ₽</span></div>
+          <div class="bar-row"><span class="br-label">НДФЛ за сотр.</span><span class="br-track"><i style="width:22%;background:var(--warning)"></i></span><span class="br-val tabular">142 600 ₽</span></div>
+          <div class="bar-row"><span class="br-label">Торговый сбор</span><span class="br-track"><i style="width:7%;background:var(--text-muted)"></i></span><span class="br-val tabular">45 000 ₽</span></div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-icon"><i data-lucide="sparkles"></i></div>
+          <div>
+            <div class="ai-head">Уменьшите УСН на взносы</div>
+            <div class="ai-body">Уплатите страховые взносы до конца квартала — налог к доплате снизится на <b>≈49 500 ₽</b>.</div>
+            <button class="ghost-btn">Рассчитать <i data-lucide="arrow-right" style="width:14px;height:14px"></i></button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== АНАЛИТИКА ===== -->
+    <section class="screen" id="screen-analytics">
+      <div class="stack">
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Рентабельность</div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px">
+                <span style="font-size:32px;font-weight:800;letter-spacing:-0.02em">26.0%</span>
+                <span class="chip up"><i data-lucide="trending-up" style="width:12px;height:12px"></i> +4 пп</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="eyebrow">Ср. чек</div>
+              <div class="tabular" style="font-size:17px;font-weight:800;margin-top:6px">184 000 ₽</div>
+            </div>
+          </div>
+          <svg class="mini-trend" id="marginTrend" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Доходы и расходы</div>
+            <div class="legend-inline">
+              <span><i class="dot" style="background:var(--accent)"></i> Доходы</span>
+              <span><i class="dot" style="background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i> Расходы</span>
+            </div>
+          </div>
+          <div class="seg-bars">
+            <div class="seg-col"><div class="seg-pair"><i style="height:71%;background:var(--accent)"></i><i style="height:38%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Янв</span></div>
+            <div class="seg-col"><div class="seg-pair"><i style="height:79%;background:var(--accent)"></i><i style="height:43%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Фев</span></div>
+            <div class="seg-col"><div class="seg-pair"><i style="height:74%;background:var(--accent)"></i><i style="height:35%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Мар</span></div>
+            <div class="seg-col"><div class="seg-pair"><i style="height:88%;background:var(--accent)"></i><i style="height:44%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Апр</span></div>
+            <div class="seg-col"><div class="seg-pair"><i style="height:85%;background:var(--accent)"></i><i style="height:41%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Май</span></div>
+            <div class="seg-col"><div class="seg-pair"><i style="height:95%;background:var(--accent)"></i><i style="height:41%;background:color-mix(in srgb,var(--text-muted) 45%,transparent)"></i></div><span class="seg-lbl">Июн</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">Структура расходов</div></div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg id="expenseDonut" viewBox="0 0 128 128"></svg>
+              <div class="d-center"><b>1,4 М</b><span>расходы</span></div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="dot" style="background:var(--accent)"></span><span class="lg-name">Зарплаты</span><span class="lg-val">42%</span></div>
+              <div class="legend-item"><span class="dot" style="background:var(--accent-2)"></span><span class="lg-name">Аренда</span><span class="lg-val">18%</span></div>
+              <div class="legend-item"><span class="dot" style="background:var(--warning)"></span><span class="lg-name">Налоги</span><span class="lg-val">16%</span></div>
+              <div class="legend-item"><span class="dot" style="background:var(--success)"></span><span class="lg-name">Закупки</span><span class="lg-val">14%</span></div>
+              <div class="legend-item"><span class="dot" style="background:var(--text-muted)"></span><span class="lg-name">Прочее</span><span class="lg-val">10%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">Топ клиентов</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--accent-soft);color:var(--accent)">ВК</span><div class="l-main"><div class="l-title">ООО «Вектор»</div><div class="l-sub">26% выручки</div></div><div class="l-val tabular">842 000 ₽</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--accent-soft);color:var(--accent)">СК</span><div class="l-main"><div class="l-title">ИП Соколов</div><div class="l-sub">19% выручки</div></div><div class="l-val tabular">610 000 ₽</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--accent-soft);color:var(--accent)">ГР</span><div class="l-main"><div class="l-title">ООО «Гранит»</div><div class="l-sub">15% выручки</div></div><div class="l-val tabular">487 000 ₽</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--accent-soft);color:var(--accent)">АМ</span><div class="l-main"><div class="l-title">ООО «Аметист»</div><div class="l-sub">12% выручки</div></div><div class="l-val tabular">390 000 ₽</div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ДДС ===== -->
+    <section class="screen" id="screen-cf">
+      <div class="stack">
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:14px">Денежный поток · II кв. 2025</div>
+          <div class="stat-trio">
+            <div class="st-cell"><div class="eyebrow">Приток</div><div class="st-val tabular pos">+4 120К</div></div>
+            <div class="st-cell"><div class="eyebrow">Отток</div><div class="st-val tabular neg">−2 877К</div></div>
+            <div class="st-cell"><div class="eyebrow">Чистый</div><div class="st-val tabular" style="color:var(--accent)">+1 243К</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">По видам деятельности</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--success-soft);color:var(--success)"><i data-lucide="briefcase"></i></span><div class="l-main"><div class="l-title">Операционная</div><div class="l-sub">Основная деятельность</div></div><div class="l-val tabular pos">+1 502 500 ₽</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--danger-soft);color:var(--danger)"><i data-lucide="trending-down"></i></span><div class="l-main"><div class="l-title">Инвестиционная</div><div class="l-sub">Оборудование, активы</div></div><div class="l-val tabular neg">−380 000 ₽</div></div>
+          <div class="lrow"><span class="l-ic" style="background:var(--accent-soft);color:var(--accent)"><i data-lucide="banknote"></i></span><div class="l-main"><div class="l-title">Финансовая</div><div class="l-sub">Кредиты, дивиденды</div></div><div class="l-val tabular pos">+120 000 ₽</div></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><div class="section-title">Помесячно</div><span class="eyebrow">тыс ₽</span></div>
+          <table class="mtable">
+            <thead><tr><th>Месяц</th><th>Приток</th><th>Отток</th><th>Чистый</th></tr></thead>
+            <tbody>
+              <tr><td>Апрель</td><td>1 340</td><td>968</td><td class="pos">+372</td></tr>
+              <tr><td>Май</td><td>1 408</td><td>911</td><td class="pos">+497</td></tr>
+              <tr><td>Июнь</td><td>1 372</td><td>998</td><td class="pos">+374</td></tr>
+              <tr class="total"><td>Итого</td><td>4 120</td><td>2 877</td><td class="pos">+1 243</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-icon"><i data-lucide="sparkles"></i></div>
+          <div>
+            <div class="ai-head">Положительный поток 3 месяца подряд</div>
+            <div class="ai-body">Свободный денежный поток вырос на <b>+18%</b>. Рассмотрите размещение на накопительном счёте.</div>
+            <button class="ghost-btn">Подробнее <i data-lucide="arrow-right" style="width:14px;height:14px"></i></button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SOS ===== -->
+    <section class="screen" id="screen-sos">
+      <div class="sos-hero">
+        <div class="sos-ring"><i data-lucide="alert-triangle"></i></div>
+        <div class="sos-title">Критический кассовый разрыв</div>
+        <div class="sos-sub">Через <b>12 дней</b> баланс опустится ниже нуля</div>
+        <div class="sos-runway">
+          <span class="rw-track"><i></i></span>
+          <span class="rw-lbl tabular">−380 000 ₽</span>
+        </div>
+      </div>
+      <div class="sos-steps">
+        <span class="eyebrow">Рекомендованные действия</span>
+        <div class="action-card"><div class="action-num">1</div><div class="action-body"><div class="action-title">Ускорить дебиторку</div><div class="action-desc">Связаться с 4 клиентами с просрочкой на 612 000 ₽</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+        <div class="action-card"><div class="action-num">2</div><div class="action-body"><div class="action-title">Запросить овердрафт</div><div class="action-desc">Кредитная линия до 500 000 ₽ в вашем банке</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+        <div class="action-card"><div class="action-num">3</div><div class="action-body"><div class="action-title">Перенести платежи</div><div class="action-desc">Отложить 3 некритичных расхода на 240 000 ₽</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+      </div>
+      <button class="back-btn" id="sosBack"><i data-lucide="arrow-left" style="width:18px;height:18px"></i> Вернуться на главную</button>
+    </section>
+
+  </main>
+
+  <!-- FAB BUTTON -->
+  <button class="fab" id="fabBtn" aria-label="Добавить">
+    <i data-lucide="plus"></i>
+  </button>
+
+  <!-- BOTTOM SHEET OVERLAY -->
+  <div class="sheet-overlay" id="sheetOverlay"></div>
+
+  <!-- BOTTOM SHEET -->
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Добавить</div>
+    <div class="sheet-sub">Выберите тип записи</div>
+
+    <div class="sheet-grid">
+      <div class="sheet-item income">
+        <div class="sheet-item-icon"><i data-lucide="arrow-down-left"></i></div>
+        <div>
+          <div class="sheet-item-label">Доход</div>
+          <div class="sheet-item-sub">Поступление средств</div>
+        </div>
+      </div>
+      <div class="sheet-item expense">
+        <div class="sheet-item-icon"><i data-lucide="arrow-up-right"></i></div>
+        <div>
+          <div class="sheet-item-label">Расход</div>
+          <div class="sheet-item-sub">Списание средств</div>
+        </div>
+      </div>
+      <div class="sheet-item transfer">
+        <div class="sheet-item-icon"><i data-lucide="arrow-left-right"></i></div>
+        <div>
+          <div class="sheet-item-label">Перевод</div>
+          <div class="sheet-item-sub">Между счетами</div>
+        </div>
+      </div>
+      <div class="sheet-item account">
+        <div class="sheet-item-icon"><i data-lucide="landmark"></i></div>
+        <div>
+          <div class="sheet-item-label">Счёт</div>
+          <div class="sheet-item-sub">Новый счёт или карта</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-wide">
+      <div class="sheet-wide-icon"><i data-lucide="scan-line"></i></div>
+      <div class="sheet-wide-body">
+        <div class="sheet-wide-label">Сканировать чек</div>
+        <div class="sheet-wide-sub">Автоматически распознать расход</div>
+      </div>
+      <i data-lucide="chevron-right" class="arr"></i>
+    </div>
+  </div>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-target="money"><i data-lucide="wallet"></i><span>Деньги</span><span class="tab-dot"></span></button>
+    <button class="tab" data-target="taxes"><i data-lucide="file-text"></i><span>Налоги</span><span class="tab-dot"></span></button>
+    <button class="tab" data-target="analytics"><i data-lucide="trending-up"></i><span>Аналитика</span><span class="tab-dot"></span></button>
+    <button class="tab" data-target="cf"><i data-lucide="arrow-left-right"></i><span>ДДС</span><span class="tab-dot"></span></button>
+    <button class="tab sos" data-target="sos"><i data-lucide="alert-triangle"></i><span>SOS</span><span class="tab-dot"></span></button>
+  </nav>
+
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+(function () {
+  'use strict';
+
+  function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function renderIcons() { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  /* ---------- skeleton ---------- */
+  window.addEventListener('load', function () {
+    renderIcons();
+    setTimeout(function () {
+      var sk = document.getElementById('skeleton');
+      sk.classList.remove('show');
+      sk.classList.add('fade-hidden');
+    }, 800);
+  });
+
+  /* ---------- theme ---------- */
+  var html = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  function setTheme(mode) {
+    html.setAttribute('data-theme', mode);
+    themeBtn.innerHTML = '<i data-lucide="' + (mode === 'dark' ? 'sun' : 'moon') + '"></i>';
+    renderIcons();
+    drawSparkline();
+    drawArea(currentRange);
+    redrawDynamic();
+  }
+  themeBtn.addEventListener('click', function () {
+    setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- tab switching ---------- */
+  var tabs = document.querySelectorAll('.tab');
+  var contentEl = document.getElementById('content');
+  function activate(target) {
+    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.target === target); });
+    document.querySelectorAll('.screen').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'screen-' + target);
+    });
+    contentEl.scrollTop = 0;
+    closeSheet();
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { activate(t.dataset.target); }); });
+  document.getElementById('sosBack').addEventListener('click', function () { activate('money'); });
+
+  /* ---------- FAB + Bottom Sheet ---------- */
+  var fab = document.getElementById('fabBtn');
+  var sheet = document.getElementById('sheet');
+  var overlay = document.getElementById('sheetOverlay');
+  var sheetOpen = false;
+
+  function openSheet() {
+    sheetOpen = true;
+    sheet.classList.add('open');
+    overlay.classList.add('open');
+    fab.classList.add('open');
+  }
+  function closeSheet() {
+    sheetOpen = false;
+    sheet.classList.remove('open');
+    overlay.classList.remove('open');
+    fab.classList.remove('open');
+  }
+
+  fab.addEventListener('click', function () {
+    sheetOpen ? closeSheet() : openSheet();
+  });
+  overlay.addEventListener('click', closeSheet);
+
+  // Sheet items — just close for now (hookable for real forms)
+  sheet.querySelectorAll('.sheet-item, .sheet-wide').forEach(function (el) {
+    el.addEventListener('click', function () {
+      setTimeout(closeSheet, 180);
+    });
+  });
+
+  /* ---------- sparkline ---------- */
+  var sparkData = [1620, 1705, 1668, 1740, 1690, 1788, 1842];
+  function drawSparkline() {
+    var svg = document.getElementById('sparkline');
+    var W = 320, H = 44, pad = 4;
+    var min = Math.min.apply(null, sparkData), max = Math.max.apply(null, sparkData);
+    var rng = (max - min) || 1;
+    var accent = cssVar('--accent');
+    var pts = sparkData.map(function (v, i) {
+      return [pad + i * (W - pad * 2) / (sparkData.length - 1), H - pad - ((v - min) / rng) * (H - pad * 2)];
+    });
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var last = pts[pts.length - 1];
+    svg.innerHTML =
+      '<path d="' + d + '" fill="none" stroke="' + accent + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.2" fill="' + accent + '"/>';
+  }
+
+  /* ---------- area chart ---------- */
+  var datasets = {
+    '7':  { data: [780, 1100, 960, 1842, 1520, 1690, 1842], labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] },
+    '30': { data: [820, 950, 780, 1100, 960, 1842],          labels: ['нед1','нед2','нед3','нед4','нед5','нед6'] },
+    '90': { data: [640, 880, 760, 1020, 1340, 1842],         labels: ['мар','апр','май','июн','июл','авг'] }
+  };
+  var currentRange = '30';
+  var W = 340, H = 140, padX = 8, padTop = 14, padBot = 18;
+
+  function buildPoints(arr) {
+    var min = Math.min.apply(null, arr) * 0.85;
+    var max = Math.max.apply(null, arr) * 1.05;
+    var rng = (max - min) || 1;
+    return arr.map(function (v, i) {
+      return [padX + i * (W - padX * 2) / (arr.length - 1), padTop + (1 - (v - min) / rng) * (H - padTop - padBot)];
+    });
+  }
+  function smooth(pts) {
+    if (pts.length < 2) return '';
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+
+  var chartPts = [];
+  function drawArea(range) {
+    currentRange = range;
+    var ds = datasets[range];
+    var pts = buildPoints(ds.data);
+    chartPts = pts;
+    var line = smooth(pts);
+    var area = line + ' L' + pts[pts.length-1][0] + ' ' + (H-padBot) + ' L' + pts[0][0] + ' ' + (H-padBot) + ' Z';
+    var accent = cssVar('--accent'), border = cssVar('--border');
+    var mid = padTop + (H - padTop - padBot) / 2;
+    var svg = document.getElementById('areaChart');
+    svg.innerHTML =
+      '<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + accent + '" stop-opacity="0.28"/>' +
+        '<stop offset="100%" stop-color="' + accent + '" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      '<line x1="0" y1="' + padTop + '" x2="' + W + '" y2="' + padTop + '" stroke="' + border + '" stroke-width="1" stroke-dasharray="2 4" opacity="0.5"/>' +
+      '<line x1="0" y1="' + mid.toFixed(1) + '" x2="' + W + '" y2="' + mid.toFixed(1) + '" stroke="' + border + '" stroke-width="1" stroke-dasharray="2 4" opacity="0.5"/>' +
+      '<path d="' + area + '" fill="url(#areaGrad)"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + accent + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line class="cursor-line" id="curLine" x1="0" y1="' + padTop + '" x2="0" y2="' + (H-padBot) + '"/>' +
+      '<circle class="cursor-dot" id="curDot" r="4.5" cx="0" cy="0"/>';
+    document.getElementById('xLabels').innerHTML = ds.labels.map(function (l) { return '<span>' + l + '</span>'; }).join('');
+  }
+
+  document.getElementById('rangeToggle').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    drawArea(b.dataset.r);
+  });
+
+  var wrap = document.getElementById('chartWrap');
+  var tooltip = document.getElementById('tooltip');
+  function moveCursor(clientX) {
+    var svgEl = document.getElementById('areaChart');
+    var rect = svgEl.getBoundingClientRect();
+    var ratio = W / rect.width;
+    var xLocal = (clientX - rect.left) * ratio;
+    var idx = 0, best = Infinity;
+    chartPts.forEach(function (p, i) { var dd = Math.abs(p[0] - xLocal); if (dd < best) { best = dd; idx = i; } });
+    var p = chartPts[idx];
+    var ds = datasets[currentRange];
+    var cl = document.getElementById('curLine'), cd = document.getElementById('curDot');
+    cl.setAttribute('x1', p[0]); cl.setAttribute('x2', p[0]); cl.style.opacity = 1;
+    cd.setAttribute('cx', p[0]); cd.setAttribute('cy', p[1]); cd.style.opacity = 1;
+    var px = p[0] / ratio;
+    tooltip.style.left = Math.max(40, Math.min(rect.width - 40, px)) + 'px';
+    tooltip.style.top = (p[1] / ratio) + 'px';
+    tooltip.style.opacity = 1;
+    document.getElementById('ttDay').textContent = ds.labels[idx].toUpperCase();
+    document.getElementById('ttVal').textContent = fmt(ds.data[idx] * 1000) + ' ₽';
+  }
+  function hideCursor() {
+    var cl = document.getElementById('curLine'), cd = document.getElementById('curDot');
+    if (cl) cl.style.opacity = 0; if (cd) cd.style.opacity = 0;
+    tooltip.style.opacity = 0;
+  }
+  wrap.addEventListener('mousemove', function (e) { moveCursor(e.clientX); });
+  wrap.addEventListener('mouseleave', hideCursor);
+  wrap.addEventListener('touchstart', function (e) { moveCursor(e.touches[0].clientX); }, { passive: true });
+  wrap.addEventListener('touchmove', function (e) { moveCursor(e.touches[0].clientX); }, { passive: true });
+  wrap.addEventListener('touchend', hideCursor);
+
+  /* ---------- analytics charts ---------- */
+  function redrawDynamic() {
+    drawDonut();
+    drawMiniLine('marginTrend', [19, 21, 20, 23, 24, 26]);
+  }
+  function drawDonut() {
+    var el = document.getElementById('expenseDonut'); if (!el) return;
+    var segs = [{ v:42,c:'--accent' },{ v:18,c:'--accent-2' },{ v:16,c:'--warning' },{ v:14,c:'--success' },{ v:10,c:'--text-muted' }];
+    var cs = getComputedStyle(html);
+    var R = 52, C = 2 * Math.PI * R, cx = 64, cy = 64, sw = 16, gap = 5;
+    var off = 0, ring = '';
+    segs.forEach(function (s) {
+      var seg = C * s.v / 100, len = Math.max(0.5, seg - gap), col = cs.getPropertyValue(s.c).trim();
+      ring += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C-len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"/>';
+      off += seg;
+    });
+    el.innerHTML = '<g transform="rotate(-90 64 64)">' + ring + '</g>';
+  }
+  function drawMiniLine(id, data) {
+    var el = document.getElementById(id); if (!el) return;
+    var W2 = 300, H2 = 56, pad = 6;
+    var min = Math.min.apply(null, data), max = Math.max.apply(null, data), rng = (max-min)||1;
+    var accent = cssVar('--accent');
+    var pts = data.map(function (v, i) { return [pad + i*(W2-pad*2)/(data.length-1), pad + (1-(v-min)/rng)*(H2-pad*2)]; });
+    var line = pts.map(function (p, i) { return (i?'L':'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length-1][0].toFixed(1) + ' ' + H2 + ' L' + pts[0][0].toFixed(1) + ' ' + H2 + ' Z';
+    el.innerHTML =
+      '<defs><linearGradient id="mlg-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + accent + '" stop-opacity="0.22"/><stop offset="100%" stop-color="' + accent + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#mlg-' + id + ')"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + accent + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + pts[pts.length-1][0].toFixed(1) + '" cy="' + pts[pts.length-1][1].toFixed(1) + '" r="3" fill="' + accent + '"/>';
+  }
+
+  /* ---------- tax carousel ---------- */
+  (function () {
+    var track = document.getElementById('taxTrack');
+    var dots = document.querySelectorAll('#taxDots i');
+    var idxEl = document.getElementById('taxIdx');
+    if (!track || !dots.length) return;
+    var cards = track.querySelectorAll('.tax-card');
+    var index = 0, dragX = 0, startX = 0, startY = 0, dragging = false, locked = null;
+    function step() { return cards[0].getBoundingClientRect().width + 12; }
+    function clipWidth() { return track.parentElement.getBoundingClientRect().width; }
+    function baseOffset() { return (clipWidth() - cards[0].getBoundingClientRect().width) / 2 - 16; }
+    function apply(animate) {
+      var x = baseOffset() - index * step() + dragX;
+      track.classList.toggle('dragging', !animate);
+      track.style.transform = 'translateX(' + x + 'px)';
+      cards.forEach(function (c, i) { c.classList.toggle('active', i === index); });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === index); });
+      if (idxEl) idxEl.textContent = (index + 1);
+    }
+    function goTo(i) { index = Math.max(0, Math.min(cards.length-1, i)); dragX = 0; apply(true); }
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { goTo(i); }); });
+    function onDown(e) { var t = e.touches ? e.touches[0] : e; startX = t.clientX; startY = t.clientY; dragging = true; locked = null; dragX = 0; track.classList.add('dragging'); }
+    function onMove(e) {
+      if (!dragging) return;
+      var t = e.touches ? e.touches[0] : e;
+      var dx = t.clientX - startX, dy = t.clientY - startY;
+      if (locked === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (locked === 'x') { if (e.cancelable) e.preventDefault(); var resist = ((index===0&&dx>0)||(index===cards.length-1&&dx<0)) ? 0.35 : 1; dragX = dx*resist; apply(false); }
+    }
+    function onUp() {
+      if (!dragging) return; dragging = false;
+      var threshold = step() * 0.22;
+      if (locked === 'x' && Math.abs(dragX) > threshold) { index += dragX < 0 ? 1 : -1; index = Math.max(0, Math.min(cards.length-1, index)); }
+      dragX = 0; apply(true);
+    }
+    var clip = track.parentElement;
+    clip.addEventListener('touchstart', onDown, { passive: true });
+    clip.addEventListener('touchmove', onMove, { passive: false });
+    clip.addEventListener('touchend', onUp);
+    clip.addEventListener('touchcancel', onUp);
+    clip.addEventListener('mousedown', function (e) { onDown(e); e.preventDefault(); });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('resize', function () { apply(true); });
+    window.__taxGo = goTo;
+    requestAnimationFrame(function () { apply(true); });
+  })();
+
+  /* ---------- init ---------- */
+  drawArea('30');
+  setTheme(prefersDark ? 'dark' : 'light');
+  renderIcons();
+})();
+</script>
+</body>
+</html>
